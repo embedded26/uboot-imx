@@ -7,3 +7,4 @@ Congatec
    :maxdepth: 2
 
    cgtqmx8.rst
+   conga-smx95.rst

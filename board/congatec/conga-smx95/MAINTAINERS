@@ -1,0 +1,10 @@
+CONGATEC CONGA-SMX95 (COMMUNITY PORT)
+M:	Daksh Patel (through GitHub, @embedded26)
+S:	Maintained
+W:	https://github.com/embedded26/uboot-imx
+F:	arch/arm/dts/imx95-conga-smx95.dts
+F:	arch/arm/dts/imx95-conga-smx95-u-boot.dtsi
+F:	board/congatec/conga-smx95/
+F:	configs/conga_smx95_defconfig
+F:	doc/board/congatec/conga-smx95.rst
+F:	include/configs/conga-smx95.h
