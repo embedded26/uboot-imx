@@ -18,6 +18,7 @@
 #define IMG_TYPE_RECOVERY		0x09
 #endif
 #include <u-boot/lz4.h>
+#include <u-boot/sha512.h>
 #ifdef CONFIG_IMX_TRUSTY_OS
 #define TEE_DEST_SIZE   0x04000000
 #define LZ4_MAGIC_NUM	0x184D2204
@@ -37,6 +38,30 @@ __weak void *arch_get_container_trampoline(void)
 void __weak arch_spl_load_configure(struct spl_image_info *spl_image)
 {
 	return;
+}
+
+/* Type of the hash in bits 8 to 10 of the image flags */
+#define IMG_HASH_TYPE(flags)		(((flags) >> 8) & 0x7)
+#define IMG_HASH_SHA384			1
+
+static int check_image_hash(const struct boot_img_t *image, const void *buf,
+			    int image_index)
+{
+	u8 hash[SHA384_SUM_LEN];
+
+	if (IMG_HASH_TYPE(image->hab_flags) != IMG_HASH_SHA384) {
+		printf("Image %d: hash type %u is not supported\n", image_index,
+		       IMG_HASH_TYPE(image->hab_flags));
+		return -EOPNOTSUPP;
+	}
+
+	sha384_csum_wd(buf, image->size, hash, CHUNKSZ_SHA384);
+	if (memcmp(hash, image->hash, sizeof(hash))) {
+		printf("Image %d is damaged, wrong hash\n", image_index);
+		return -EBADMSG;
+	}
+
+	return 0;
 }
 
 static struct boot_img_t *read_auth_image(struct spl_image_info *spl_image,
@@ -105,6 +130,10 @@ static struct boot_img_t *read_auth_image(struct spl_image_info *spl_image,
 	if (ahab_verify_cntr_image(&images[image_index], image_index))
 		return NULL;
 #endif
+
+	if (IS_ENABLED(CONFIG_SPL_IMX_CONTAINER_CHECK_HASH) &&
+	    check_image_hash(&images[image_index], buf, image_index))
+		return NULL;
 
 #ifdef CONFIG_IMX_TRUSTY_OS
 	size_t dest_size = TEE_DEST_SIZE;

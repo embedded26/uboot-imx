@@ -38,6 +38,9 @@ bootable image therefore needs an OEI and a System Manager built for this module
 The versions for NXP's evaluation board must not be used in their place, because
 they set other memory timings and other supply voltages.
 
+SPL compares BL31 and U-Boot with the hashes in their container and stops when
+one of them is damaged. This is no signature check.
+
 U-Boot asks the System Manager for the memory size, so one build covers the 4 GB
 and the 8 GB module.
 
