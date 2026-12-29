@@ -367,6 +367,20 @@ config SPL_LOAD_IMX_CONTAINER
 	  Support booting U-Boot from an i.MX8 container image. If you are not
 	  using i.MX8, say 'n'.
 
+config SPL_IMX_CONTAINER_CHECK_HASH
+	bool "Compare each image of an i.MX8 container with its hash"
+	depends on SPL_LOAD_IMX_CONTAINER && !AHAB_BOOT
+	select SHA384
+	select SPL_CRYPTO
+	select SPL_HASH
+	select SPL_SHA384
+	help
+	  The container holds a hash of each image. Without AHAB nothing
+	  looks at it, and SPL starts an image that was damaged in the boot
+	  device. Say 'y' to compute the hash in SPL and to refuse such an
+	  image. This finds damage. It is no protection against a changed
+	  image with a new hash, use AHAB for that.
+
 config SPL_IMX_CONTAINER_USE_TRAMPOLINE
 	bool
 	depends on SPL
