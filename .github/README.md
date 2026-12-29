@@ -37,4 +37,4 @@ Report problems in the conga-SMX95 files privately through the contact on [my pr
 
 ## Licence
 
-GPL-2.0+, as U-Boot. See [`Licenses/`](../Licenses).
+Same as U-Boot, GPL-2.0+. See [`Licenses/`](../Licenses).
